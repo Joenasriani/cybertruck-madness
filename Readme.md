@@ -36,6 +36,7 @@ What is in the current build:
 - About 15,000 procedurally placed trees
 - 200 rocks plus tree/rock collision obstacles
 - Keyboard controls
+- Standard gamepad controls
 - Touch controls for mobile
 - Mobile vibration / haptic feedback
 - Two camera modes: chase and top-down
@@ -68,6 +69,17 @@ The game is small enough to trace without a framework or build pipeline, but it 
 - `Space`: brake / drift
 - Use the HUD buttons for map, camera, music, and SFX controls
 
+### Gamepad
+
+Focus the game and press a button so the browser can detect your controller. Use HTTPS or localhost and a controller with the browser's `standard` mapping.
+
+- Left stick: steer (15% center dead zone)
+- Right trigger or bottom face button: accelerate
+- Left trigger or left face button: reverse
+- Right shoulder or right face button: brake / drift while steering at speed
+
+Triggers have a 5% dead zone. Keyboard and touch take priority on each axis they use. The game ignores pad input while unfocused or while the map or credits are open.
+
 ### Mobile
 
 - Left touch zone: move and steer
@@ -83,6 +95,7 @@ Current structure:
 .
 ├── Readme.md
 ├── index.html
+├── gamepad.mjs
 ├── fbx/
 │   ├── cybertruck.glb
 │   └── moto.fbx
@@ -101,6 +114,7 @@ Most game systems are still in `index.html`, which makes the current implementat
 |---|---|
 | Touch controls | `controls.init()` |
 | Keyboard input | `onKey()` |
+| Gamepad input | `readGamepad()` in `gamepad.mjs` |
 | Vehicle movement and drift | `animate()` |
 | Terrain height | `calculateTerrainHeight()` |
 | Terrain mesh | `createTerrain()` |
@@ -168,7 +182,6 @@ Useful contribution areas:
 - Time trials and checkpoint systems
 - Procedural terrain improvements
 - Biomes and environmental variety
-- Gamepad support
 - Mobile control improvements
 - Performance profiling and optimization
 - Collision improvements
