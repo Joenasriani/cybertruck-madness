@@ -470,6 +470,7 @@
         import * as THREE from 'three';
         import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
         import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+        import { readGamepad } from './gamepad.mjs';
 
         let scene, camera, renderer;
         let bikeGroup, terrainMesh;
@@ -1308,15 +1309,24 @@
             if (time - lastTime >= 1000) { document.getElementById('fps').innerText = frameCount + " FPS"; frameCount = 0; lastTime = time; }
             frameCount++;
 
+            const pad = isMapOpen || document.getElementById('credits-overlay').classList.contains('is-open')
+                ? null : readGamepad(window);
+            const braking = keys.brake || pad?.brake;
+
+            // Let keyboard and touch keep control of each axis they are using.
             let throttleInput = 0;
             if (keys.w) throttleInput += 1;
             if (keys.s) throttleInput -= 1;
             if (Math.abs(analogThrottle) > 0.1) throttleInput += analogThrottle;
+            else if (pad && !keys.w && !keys.s) throttleInput = pad.throttle;
 
             if (battery > 0) { if (throttleInput > 0) speed += ACCEL * throttleInput; }
             if (throttleInput < 0) speed += ACCEL * throttleInput; 
             
-            let turnInput = 0; if (keys.a) turnInput += 1; if (keys.d) turnInput -= 1; turnInput += analogSteering; 
+            let turnInput = analogSteering;
+            if (keys.a) turnInput += 1;
+            if (keys.d) turnInput -= 1;
+            if (pad && !keys.a && !keys.d && !analogSteering) turnInput = pad.steering;
 
             // Drift physics
             
@@ -1330,7 +1340,7 @@
             const DRIFT_FRICTION = 0.96; // Smoother slide (less friction)
 
             // Dynamic Drift Logic
-            if (keys.brake && Math.abs(speed) > MIN_DRIFT_SPEED && Math.abs(turnInput) > 0.1) {
+            if (braking && Math.abs(speed) > MIN_DRIFT_SPEED && Math.abs(turnInput) > 0.1) {
                 isDrifting = true;
                 
                 // 1. Calculate Target Drift Velocity
@@ -1367,7 +1377,7 @@
             } else {
                 isDrifting = false;
                 
-                if(keys.brake) speed *= BRAKE_FRICTION;
+                if(braking) speed *= BRAKE_FRICTION;
                 
                 lateralVelocity *= GRIP_FRICTION;
                 
@@ -1377,7 +1387,7 @@
                 }
             }
             
-            if(!keys.brake) speed *= FRICTION;
+            if(!braking) speed *= FRICTION;
 
             if (isDrifting) lateralVelocity *= DRIFT_FRICTION;
 
